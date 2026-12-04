@@ -3,7 +3,7 @@
 Compare selected quarterly measurements of reported phishing across generic top-level domain registrars. [Open RegistrarWatch on CoolCode](https://coolcode.ca/registrarwatch/).
 
 <!-- coolcode:guide -->
-Try Tucows and easyDNS to compare reported phishing domains per 10,000 managed domains on one scale. Choose any two of 40 tracked registrar IDs, or open an original Interisle CSV locally for more names. The reports cover generic domains worldwide and exclude .ca.
+Try Tucows and easyDNS to compare reported phishing domains per 10,000 managed domains on one scale. Choose any two of 40 tracked registrar IDs, or open an original Interisle CSV locally for more names. Open the domain endings to compare registration counts or each company’s share of an ending. Follow an ending into Domain Sales or Domain Market Almanac. The registrar reports exclude .ca.
 <!-- /coolcode:guide -->
 
 ## Source and coverage
@@ -13,6 +13,12 @@ Interisle Consulting Group publishes quarterly aggregate registrar tables throug
 The archive starts in February 2025. Each quarter keeps the registrar's published name for that period. History joins observations by IANA ID, and excludes the reserved registry-operator IDs 9998 and 9999. Totals cover the loaded cohort or imported table before filtering. Use the publisher's [methodology](https://interisle.net/research-methodology) and source CSV when comparing against other datasets. Coverage depends on feeds and inclusion criteria. For example, the May–July 2026 published comparison covers registrars with at least 30,000 domains managed and 25 reported phishing domains.
 
 A domain can reappear in successive quarters. Compromised sites also count as phishing domains. The data supplies no case-level geography, victim counts, complaints to an authority or registrar mitigation times. The adjacent [AbusePulse](https://coolcode.ca/abusepulse/) and [ATIP Explorer](https://coolcode.ca/atip/) support research on those questions.
+
+## Domain endings
+
+ICANN monthly registry transaction reports give the total domains under each IANA ID. Each ending links to its CSV. Shares divide that count by the registry total across all IDs. Missing rows stay blank. The selection excludes country codes and cannot reproduce the quarterly denominator. Market links compare the ending with .ca across registrars. They do not attribute sales to a company.
+
+The existing refresh tries the next common month with `python3 scripts/portfolio.py --advance`. To rebuild a specific edition run `python3 scripts/portfolio.py 2026-08`. The displayed month belongs to this separate series.
 
 ## Refresh and build
 

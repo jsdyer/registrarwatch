@@ -25,6 +25,10 @@ jobs:
           node-version: '24'
       - name: Retrieve and validate quarterly snapshots
         run: python3 scripts/refresh.py
+      - name: Advance the ICANN comparison when the next month is complete
+        id: endings
+        continue-on-error: true
+        run: python3 scripts/portfolio.py --advance
       - name: Check updated data and offline build
         run: |
           node --test tests/*.test.mjs
@@ -42,3 +46,6 @@ jobs:
             git push
             gh workflow run pages.yml --ref main
           fi
+      - name: Flag an incomplete ICANN check after publishing valid quarterly updates
+        if: steps.endings.outcome == 'failure'
+        run: exit 1

@@ -2,7 +2,7 @@
 <html lang="en-CA">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="{{DESCRIPTION}}"><title>Compare phishing reports by domain registrar · CoolCode</title>
+  <meta name="description" content="{{DESCRIPTION}}"><title>Compare domain registrars, extensions and phishing reports · CoolCode</title>
   <link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs"></script>
   {{VISIT_COUNTER}}
 <link rel="canonical" href="https://coolcode.ca/registrarwatch/">
@@ -15,11 +15,12 @@
     <p id="status" role="status">Loading public registrar measurements…</p>
     <div id="explorer" hidden>
       <section class="sheet" aria-labelledby="compare-title">
-        <h2 id="compare-title">Compare two registrars</h2>
+        <div class="section-title"><h2 id="compare-title">Compare two registrars</h2><a href="#browse">Browse all tracked registrars ↓</a></div>
         <p>A registrar is the company that registers a domain name. These worldwide reports cover generic endings such as .com and .org. They exclude .ca.</p>
         <div class="examples"><span>Try</span><button type="button" data-pair="69,469">Tucows and easyDNS</button><button type="button" data-pair="146,1068">GoDaddy and NameCheap</button><button type="button" data-pair="1910,1861">Cloudflare and Porkbun</button></div>
         <div class="controls pair"><label>Registrar<select id="primary"></select></label><label>Compare with<select id="peer"></select></label></div>
-        <section id="history" hidden aria-labelledby="history-title">
+        <section id="history" hidden tabindex="-1" aria-label="Selected registrar comparison">
+          <div id="endings">Loading domain endings…</div>
           <div class="section-title"><h2 id="history-title" tabindex="-1">Quarterly history</h2><button id="close" type="button">Clear pair</button></div>
           <p id="history-name"></p><p id="reading" role="status"></p>
           <div class="scroll" tabindex="0" role="region" aria-label="Quarterly history table"><table class="history-table"><thead><tr><th scope="col">Period and registrar</th><th scope="col">Per 10,000</th><th scope="col">Phishing domains</th><th scope="col">Portfolio</th></tr></thead><tbody id="periods"></tbody></table></div>
@@ -29,7 +30,7 @@
       </section>
       <div class="totals"><div><span>Registrars in this quarter¹</span><strong id="registrars"></strong></div><div><span>Reported phishing domains¹</span><strong id="domains"></strong></div><div><span>Domains under management¹</span><strong id="portfolio"></strong></div></div>
       <section class="sheet">
-        <div class="section-title"><h2>Browse the quarter</h2><a id="csv" href="#">Source CSV ↗</a></div>
+        <div class="section-title"><h2 id="browse">Browse the quarter</h2><a id="csv" href="#">Source CSV ↗</a></div>
         <div class="controls"><label>Find registrar<input id="query" type="search" placeholder="Name or IANA ID" autocomplete="off"></label><label>Order by<select id="sort"><option value="domains">Phishing domain count</option><option value="rate">Rate per 10,000</option><option value="portfolio">Portfolio size</option><option value="name">Registrar name</option></select></label></div>
         <details><summary>Explore the full published table</summary><p id="coverage"></p><p>Download the source CSV above, then select it here. The file is matched to its published quarter by SHA-256 and read on your device.</p><label>Original Interisle CSV<input id="file" type="file" accept=".csv,text/csv"></label><p id="import-status" role="status"></p></details>
         <p id="count" class="muted" aria-live="polite"></p>

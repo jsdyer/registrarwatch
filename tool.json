@@ -1,14 +1,17 @@
 {
   "id": "registrarwatch",
   "title": "RegistrarWatch",
-  "description": "Compare domain registrars such as Tucows, GoDaddy and Cloudflare. See how many domains were reported for phishing each quarter and how that changes per 10,000 managed domains.",
+  "description": "Compare registrars by quarterly phishing reports per 10,000 domains. Explore how many .com, .org and other names each manages, then compare sale prices by ending.",
   "category": "security",
   "tags": [
     "phishing",
     "registrars",
     "DNS abuse",
     "domains",
-    "IANA"
+    "IANA",
+    "ICANN",
+    "domain extensions",
+    "domain sales"
   ],
   "icon": "scan-search",
   "url": "/registrarwatch/",

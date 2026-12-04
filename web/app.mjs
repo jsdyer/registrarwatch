@@ -1,5 +1,7 @@
 import { PAGE_SIZE, compare, normalize, periodLabel, parseSource } from './model.mjs';
 
+import { showEndings } from './endings.mjs';
+let edition;
 const el = id => document.getElementById(id);
 const fmt = new Intl.NumberFormat('en-CA');
 const score = new Intl.NumberFormat('en-CA', { maximumFractionDigits: 2 });
@@ -52,6 +54,7 @@ function renderHistory(id, focus = false, peer = peerId) {
   if (!selectedId) return;
   const active = [selectedId, peerId].filter(Boolean);
   const names = new Map(options);
+  if (edition !== undefined) showEndings(edition, active, names);
   const values = periods.map(period => ({
     period, rows: active.map(key => period.rows.find(row => row.id === key)),
   }));
@@ -99,7 +102,7 @@ function renderHistory(id, focus = false, peer = peerId) {
   }
   const bundled = active.every(key => periods.some(period => period.bundled.has(key)));
   el('share').hidden = !bundled || periods.some(period => period.full);
-  if (focus) el('history-title').focus();
+  if (focus) el('history').focus();
 }
 
 function render() {
@@ -213,7 +216,12 @@ async function init() {
     el('primary').focus();
   });
   render();
-  renderHistory(Number(initial.get('registrar')), false, Number(initial.get('compare')));
+  const example = !initial.has('registrar') && !initial.has('period');
+  renderHistory(example ? 69 : Number(initial.get('registrar')), false, example ? 469 : Number(initial.get('compare')));
+  data('portfolio').catch(() => null).then(result => {
+    edition = result;
+    if (selectedId) showEndings(edition, [selectedId,peerId].filter(Boolean), new Map(choices()));
+  });
   syncUrl();
   el('status').textContent = '';
   el('explorer').hidden = false;
