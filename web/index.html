@@ -2,7 +2,7 @@
 <html lang="en-CA">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="{{DESCRIPTION}}"><title>Phishing Reports by Domain Registrar · CoolCode</title>
+  <meta name="description" content="{{DESCRIPTION}}"><title>Compare phishing reports by domain registrar · CoolCode</title>
   <link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs"></script>
   {{VISIT_COUNTER}}
 <link rel="canonical" href="https://coolcode.ca/registrarwatch/">
@@ -14,20 +14,33 @@
     <section class="intro"><div><h1>{{TITLE}}</h1><p>{{DESCRIPTION}}</p></div><label>Reporting period<select id="period" disabled></select></label></section>
     <p id="status" role="status">Loading public registrar measurements…</p>
     <div id="explorer" hidden>
-      <div class="totals"><div><span>Registrars displayed</span><strong id="registrars"></strong></div><div><span>Reported phishing domains¹</span><strong id="domains"></strong></div><div><span>Domains under management¹</span><strong id="portfolio"></strong></div></div>
+      <section class="sheet" aria-labelledby="compare-title">
+        <h2 id="compare-title">Compare two registrars</h2>
+        <p>A registrar is the company that registers a domain name. These worldwide reports cover generic endings such as .com and .org. They exclude .ca.</p>
+        <div class="examples"><span>Try</span><button type="button" data-pair="69,469">Tucows and easyDNS</button><button type="button" data-pair="146,1068">GoDaddy and NameCheap</button><button type="button" data-pair="1910,1861">Cloudflare and Porkbun</button></div>
+        <div class="controls pair"><label>Registrar<select id="primary"></select></label><label>Compare with<select id="peer"></select></label></div>
+        <section id="history" hidden aria-labelledby="history-title">
+          <div class="section-title"><h2 id="history-title" tabindex="-1">Quarterly history</h2><button id="close" type="button">Clear pair</button></div>
+          <p id="history-name"></p><p id="reading" role="status"></p>
+          <div class="scroll" tabindex="0" role="region" aria-label="Quarterly history table"><table class="history-table"><thead><tr><th scope="col">Period and registrar</th><th scope="col">Per 10,000</th><th scope="col">Phishing domains</th><th scope="col">Portfolio</th></tr></thead><tbody id="periods"></tbody></table></div>
+          <p class="muted">All bars use the same scale. A missing quarter has no reported value here. A high rate alone cannot tell you whether the registrar responded quickly or whether an individual site is safe.</p>
+          <a id="share" href="#">Link to this comparison</a>
+        </section>
+      </section>
+      <div class="totals"><div><span>Registrars in this quarter¹</span><strong id="registrars"></strong></div><div><span>Reported phishing domains¹</span><strong id="domains"></strong></div><div><span>Domains under management¹</span><strong id="portfolio"></strong></div></div>
       <section class="sheet">
-        <div class="section-title"><h2>Registrar comparison</h2><a id="csv" href="#">Source CSV ↗</a></div>
+        <div class="section-title"><h2>Browse the quarter</h2><a id="csv" href="#">Source CSV ↗</a></div>
         <div class="controls"><label>Find registrar<input id="query" type="search" placeholder="Name or IANA ID" autocomplete="off"></label><label>Order by<select id="sort"><option value="domains">Phishing domain count</option><option value="rate">Rate per 10,000</option><option value="portfolio">Portfolio size</option><option value="name">Registrar name</option></select></label></div>
         <details><summary>Explore the full published table</summary><p id="coverage"></p><p>Download the source CSV above, then select it here. The file is matched to its published quarter by SHA-256 and read on your device.</p><label>Original Interisle CSV<input id="file" type="file" accept=".csv,text/csv"></label><p id="import-status" role="status"></p></details>
         <p id="count" class="muted" aria-live="polite"></p>
         <div class="scroll" tabindex="0" role="region" aria-label="Registrar comparison table"><table><thead><tr><th scope="col">Registrar</th><th scope="col">IANA ID</th><th scope="col">Portfolio</th><th scope="col">Phishing domains</th><th scope="col">Per 10,000</th></tr></thead><tbody id="rows"></tbody></table></div>
         <div class="pagination"><button type="button" id="prev">← Previous</button><button type="button" id="next">Next →</button></div>
       </section>
-      <section class="sheet" id="history" hidden aria-labelledby="history-title"><div class="section-title"><h2 id="history-title" tabindex="-1">Registrar history</h2><button id="close" type="button">Close</button></div><p id="history-name"></p><div class="scroll" tabindex="0" role="region" aria-label="Quarterly history table"><table><thead><tr><th scope="col">Reporting period</th><th scope="col">Portfolio</th><th scope="col">Phishing domains</th><th scope="col">Per 10,000</th></tr></thead><tbody id="periods"></tbody></table></div></section>
+
     </div>
-    <section class="notes"><div><h2>Coverage &amp; interpretation</h2><p>¹ Totals sum the loaded rows before search filters. The built-in comparison follows eight selected IANA IDs. Loading an original CSV expands that quarter to the published registrar table. Its published comparisons cover generic top-level domains worldwide. Coverage depends on its feeds and inclusion criteria. An omitted registrar may fall outside the loaded selection.</p><p>Rates divide reported phishing domains by a registrar’s portfolio and multiply by 10,000. The same domain can appear in multiple quarters. These figures measure observed phishing, including on compromised domains. They do not establish registrar culpability.</p><a href="https://www.cybercrimeinfocenter.org/records-repository">Interisle public data ↗</a> · <a href="https://interisle.net/research-methodology">Methodology ↗</a><p id="updated"></p></div>
-    <div><h2>What the data leaves open</h2><p>The tables give no Canadian victim geography, referral dates, or confirmation of when a registrar acted. A registrar’s global rate cannot answer how long a reported Canadian impersonation site stayed active.</p><p>A focused CRTC request could seek existing aggregate counts of phishing-domain referrals to registrars and recorded disposition codes for one quarter.</p><a href="https://coolcode.ca/atip/#q=phishing">Explore completed ATIP requests ↗</a> · <a href="https://www.icann.org/compliance/notices">ICANN formal notices ↗</a></div></section>
+    <section class="notes"><div><h2>Coverage &amp; interpretation</h2><p>¹ Totals sum the loaded rows before search filters. The built-in comparison follows 40 selected registrar IDs. Some may be absent in a given quarter. Loading an original CSV expands that quarter to the published registrar table. Its published comparisons cover generic top-level domains worldwide. Coverage depends on its feeds and inclusion criteria. An omitted registrar may fall outside the loaded selection.</p><p>Rates divide reported phishing domains by a registrar’s portfolio and multiply by 10,000. The same domain can appear in multiple quarters. These figures measure observed phishing, including on compromised domains. They do not establish registrar culpability.</p><a href="https://www.cybercrimeinfocenter.org/records-repository">Interisle public data ↗</a> · <a href="https://interisle.net/research-methodology">Methodology ↗</a><p id="updated"></p></div>
+    <div><h2>What the data leaves open</h2><p>The tables give no Canadian victim geography, referral dates, or confirmation of when a registrar acted. A registrar’s global rate cannot answer how long a reported Canadian impersonation site stayed active.</p><p>The company on your invoice may resell registrations through another registrar. Match the IANA ID when brands change or similar names appear. For Canadian .ca registration questions, start with CIRA.</p><a href="https://www.iana.org/assignments/registrar-ids/registrar-ids.xhtml">IANA registrar IDs ↗</a> · <a href="https://www.cira.ca/en/support/">CIRA support ↗</a> · <a href="https://www.icann.org/compliance/notices">ICANN formal notices ↗</a></div></section>
     <noscript>Enable JavaScript to search the registrar tables, or use the Interisle public data link.</noscript>
   </main>
-  <footer class="wrap"><span>Search runs in your browser. Filters in shared URLs are visible to link recipients.</span><div><a href="{{SOURCE_URL}}">Source code</a> · {{ISSUE_LINK}}</div></footer>
+  <footer class="wrap"><span>Search runs in your browser. Shared links include the quarter and registrar IDs. Locally imported rows stay on this device.</span><div><a href="{{SOURCE_URL}}">Source code</a> · {{ISSUE_LINK}}</div></footer>
 </body></html>

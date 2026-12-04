@@ -34,25 +34,41 @@ def main():
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 # Exercise the CSV import and pagination without calling the publisher from CI.
-                latest = json.loads((ROOT / "web/data/index.json").read_text())["quarters"][0]
+                latest = "2026-05-01"  # Fixed quarter with known examples
                 record = json.loads((ROOT / f"web/data/{latest}.json").read_text())
                 buffer = io.StringIO()
                 writer = csv.writer(buffer)
                 writer.writerow(["Registrar IANA ID", "Registrar Name", "Registrar DUM", "Phishing Domains"])
                 writer.writerows(record["rows"])
-                writer.writerows((5000+i, f"Fixture {i}", 100000, 123) for i in range(12))
+                writer.writerows((50000+i, f"Fixture {i}", 100000, 123) for i in range(12))
                 full_csv = buffer.getvalue().encode()
                 record.update(sha256=hashlib.sha256(full_csv).hexdigest(), publishedRows=len(record["rows"])+12)
                 page.route(f"**/data/{latest}.json", lambda route: route.fulfill(json=record))
-                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
+                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/?period={latest}")
                 page.locator("#rows button").first.wait_for()
-                assert page.locator("#rows tr").count() == 8
-                assert page.locator("#next").is_disabled()
+                assert page.locator("#rows tr").count() == 15
+                assert page.locator("#next").is_enabled()
+                page.locator('[data-pair="69,469"]').click()
+                assert "compare=469" in page.url
+                assert "easyDNS" in page.locator("#reading").inner_text()
+                assert page.locator("#share").get_attribute("href") == page.url
+                assert page.locator("#periods .second").count() >= 6
+                page.reload()
+                page.locator("#history").wait_for()
+                assert page.locator("#peer").input_value() == "469"
+                page.set_viewport_size({"width": 320, "height": 800})
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                page.locator("#primary").select_option("1910")
+                page.locator("#peer").select_option("1861")
+                assert "Cloudflare" in page.locator("#history-name").inner_text()
+                assert "lower rate" in page.locator("#reading").inner_text()
+                page.locator("#close").click()
+                page.set_viewport_size({"width": 1280, "height": 1000})
                 page.locator("summary").click()
                 page.locator("#file").set_input_files({"name": "unknown.csv", "mimeType": "text/csv", "buffer": b"unverified"})
                 page.get_by_text("This file does not match an archived source.", exact=False).wait_for()
                 page.locator("#file").set_input_files({"name": "source.csv", "mimeType": "text/csv", "buffer": full_csv})
-                page.get_by_text("Loaded 20 registrar rows", exact=False).wait_for()
+                page.get_by_text(f"Loaded {record['publishedRows']} registrar rows", exact=False).wait_for()
                 page.locator("#next").click()
                 assert "page 2" in page.locator("#count").inner_text()
                 page.locator("summary").click()

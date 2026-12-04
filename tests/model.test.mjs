@@ -29,3 +29,12 @@ test('each bundled period has source, coverage and unique registrar IDs', () => 
     }
   }
 });
+test('expanded history includes paired examples and keeps absent observations absent', () => {
+  const read = file => JSON.parse(readFileSync(new URL('../web/data/' + file + '.json', import.meta.url)));
+  const periods = read('index').quarters.map(read);
+  const ids = new Set(periods.flatMap(period => period.rows.map(row => row[0])));
+  assert.equal(ids.size, 40);
+  for (const id of [69, 469, 146, 1068, 1910, 1861]) assert.ok(ids.has(id));
+  assert.ok(periods.every(period => period.rows.length <= period.publishedRows));
+  assert.ok(periods.some(period => period.rows.length < ids.size));
+});

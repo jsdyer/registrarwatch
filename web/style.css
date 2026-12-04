@@ -16,3 +16,27 @@ input,select{font-size:.92rem;font-weight:450}button{cursor:pointer}button:hover
 @media(max-width:680px){.intro,.controls,footer{align-items:stretch;flex-direction:column}.intro{margin-top:26px}.notes{grid-template-columns:1fr;gap:15px}.sheet{padding:14px}.totals{grid-template-columns:1fr}.totals div{display:flex;align-items:center;justify-content:space-between;padding:10px 14px}.totals div+div{border-left:0;border-top:1px solid #466150}.totals strong{font-size:1.5rem}.totals span{font-size:.8rem}header .wrap{flex-wrap:wrap;padding:10px 0;gap:7px}nav{gap:12px}.section-title{align-items:baseline}h2{font-size:1.24rem}.section-title a{flex-shrink:0}.scroll td:first-child{max-width:17ch}footer{gap:6px}}
 
 details{font-size:.88rem;margin:14px 0;background:#f4f7f3;border:1px solid var(--line);border-radius:6px;padding:9px 12px}summary{cursor:pointer;font-weight:600}details p{margin:8px 0;color:var(--muted)}details input{max-width:100%}
+
+.examples{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+.examples button{font-size:.9rem;color:var(--green)}
+.pair label,.controls label:first-child{flex:1;min-width:0}
+.pair select{max-width:100%;width:100%}
+#history{margin-top:20px;border-top:1px solid var(--line);padding-top:15px}
+#history p{margin:.6rem 0}
+#history-name{font-weight:600}
+.scroll .history-table tbody th{text-align:left}
+.history-table .trend{display:block;width:100%;min-width:9rem;height:10px;margin:3px 0}
+.history-table .second .trend i{background:#4c62a1}
+.scroll td button{min-height:42px}
+@media(max-width:680px){
+  input,select{font-size:1rem;min-width:0}
+  .section-title{flex-wrap:wrap;gap:.4rem}
+  .scroll table,.scroll tbody,.scroll tr,.scroll td,.scroll th{display:block}
+  .scroll thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .scroll tr{padding:.35rem 0;border-bottom:1px solid var(--line)}
+  .scroll td,.scroll td:first-child{max-width:none;white-space:normal;overflow-wrap:anywhere;text-align:left;border:0;padding:.1rem}
+  .scroll td:not(:first-child){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.25rem}
+  .scroll td[data-label]:not(:first-child):not([colspan])::before{content:attr(data-label);color:var(--muted)}
+  .history-table .trend{flex-basis:100%}
+  #history-name,#reading{overflow-wrap:anywhere}
+}

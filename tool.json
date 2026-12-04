@@ -1,7 +1,7 @@
 {
   "id": "registrarwatch",
   "title": "RegistrarWatch",
-  "description": "Compare reported phishing domains across registrars, adjust for portfolio size and trace each registrar across quarters.",
+  "description": "Compare domain registrars such as Tucows, GoDaddy and Cloudflare. See how many domains were reported for phishing each quarter and how that changes per 10,000 managed domains.",
   "category": "security",
   "tags": [
     "phishing",
@@ -17,7 +17,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Eight gTLD registrars are tracked in Interisle quarterly phishing data. Load a public source CSV locally for the full table.",
+    "detail": "Interisle publishes quarterly phishing counts for generic domains worldwide. Track 40 selected registrar IDs or open the full source table locally.",
     "cadence": "Twice monthly"
   }
 }

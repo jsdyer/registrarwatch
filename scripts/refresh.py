@@ -14,7 +14,13 @@ from urllib.request import Request, urlopen
 SOURCE = "https://www.cybercrimeinfocenter.org"
 REPOSITORY = SOURCE + "/records-repository"
 OUTPUT = Path(__file__).resolve().parents[1] / "web" / "data"
-COMPARISON_IDS = {69, 146, 303, 472, 1068, 1479, 1923, 3862}
+# Fixed across quarters so sorting or reported rates never determine inclusion.
+COMPARISON_IDS = {
+    2, 9, 48, 49, 69, 81, 83, 106, 146, 228,
+    269, 292, 299, 303, 420, 431, 433, 468, 469, 472,
+    609, 625, 886, 895, 938, 1011, 1052, 1068, 1154, 1462,
+    1479, 1531, 1636, 1861, 1910, 1923, 3240, 3817, 3827, 3862,
+}
 FILENAME = re.compile(r"/s/Phishing-RegistrarStats-([A-Za-z]{3}\d{4})-([A-Za-z]{3}\d{4})\.csv", re.I)
 
 

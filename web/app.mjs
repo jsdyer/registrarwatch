@@ -7,56 +7,98 @@ const initial = new URLSearchParams(location.search);
 let periods = [];
 let page = 0;
 let selectedId = null;
+let peerId = null;
 
 function cell(row, value) {
   const td = row.insertCell();
   td.textContent = value;
+  td.dataset.label = row.closest('table').tHead.rows[0].cells[td.cellIndex].textContent;
   return td;
 }
 
 function syncUrl() {
   const url = new URL(location.href);
-  for (const [key, value] of Object.entries({ period: el('period').value, registrar: selectedId })) {
+  for (const [key, value] of Object.entries({ period: el('period').value, registrar: selectedId, compare: peerId })) {
     if (value) url.searchParams.set(key, value);
     else url.searchParams.delete(key);
   }
   history.replaceState(null, '', url);
+  el('share').href = url.href;
 }
 
-function renderHistory(id, focus = false) {
-  selectedId = id;
-  const panel = el('history');
-  panel.hidden = !id;
-  if (!id) return;
-  const values = periods.map(period => ({ period, row: period.rows.find(row => row.id === id) }));
-  const latest = values.find(item => item.row)?.row;
-  if (!latest) {
-    selectedId = null;
-    panel.hidden = true;
-    return;
+function choices() {
+  const labels = new Map();
+  for (const period of periods) {
+    for (const row of period.rows) if (!labels.has(row.id)) labels.set(row.id, row.name);
   }
-  const maxRate = Math.max(...values.map(item => item.row?.rate || 0));
-  el('history-name').textContent = latest.name + ' · IANA ' + id;
+  return [...labels].sort((a, b) => a[1].localeCompare(b[1]) || a[0] - b[0]);
+}
+
+function renderHistory(id, focus = false, peer = peerId) {
+  const options = choices();
+  const ids = new Set(options.map(([key]) => key));
+  selectedId = ids.has(id) ? id : null;
+  peerId = selectedId && ids.has(peer) && peer !== selectedId ? peer : null;
+  for (const key of ['primary', 'peer']) {
+    const select = el(key);
+    select.replaceChildren(new Option(key === 'primary' ? 'Choose a registrar' : 'One registrar only', ''));
+    select.disabled = key === 'peer' && !selectedId;
+    for (const [value, name] of options) {
+      if (key !== 'peer' || value !== selectedId) select.add(new Option(name + ' · ' + value, value));
+    }
+    select.value = String((key === 'primary' ? selectedId : peerId) || '');
+  }
+  el('history').hidden = !selectedId;
+  if (!selectedId) return;
+  const active = [selectedId, peerId].filter(Boolean);
+  const names = new Map(options);
+  const values = periods.map(period => ({
+    period, rows: active.map(key => period.rows.find(row => row.id === key)),
+  }));
+  const maxRate = Math.max(0, ...values.flatMap(item => item.rows.map(row => row?.rate || 0)));
+  el('history-name').textContent = active.map(key => names.get(key) + ' · IANA ' + key).join(' and ');
+  const current = values.find(item => item.period.start === el('period').value);
+  el('reading').textContent = periodLabel(current.period) + ' · ' + current.rows.map((row, i) =>
+    (row?.name || names.get(active[i])) + (row ? ' had ' + score.format(row.rate) + ' reported phishing domains per 10,000.' : ' has no row in this selection.')
+  ).join(' ');
+  const [a, b] = current.rows;
+  if (a && b && Math.sign(a.domains - b.domains) * Math.sign(a.rate - b.rate) === -1) {
+    const larger = a.domains > b.domains ? a : b;
+    el('reading').textContent += ' ' + larger.name + ' had more reported domains overall, but a lower rate after accounting for portfolio size.';
+  }
   const table = el('periods');
   table.replaceChildren();
-  for (const { period, row } of values) {
-    const tr = table.insertRow();
-    cell(tr, periodLabel(period));
-    if (!row) {
-      cell(tr, period.full ? 'No published row' : 'Outside loaded selection').colSpan = 3;
-      continue;
-    }
-    cell(tr, fmt.format(row.portfolio));
-    cell(tr, fmt.format(row.domains));
-    const value = cell(tr, score.format(row.rate));
-    const bar = document.createElement('span');
-    bar.className = 'trend';
-    bar.setAttribute('aria-hidden', 'true');
-    const fill = document.createElement('i');
-    fill.style.width = (maxRate ? row.rate / maxRate * 100 : 0) + '%';
-    bar.append(fill);
-    value.prepend(bar);
+  for (const { period, rows } of values) {
+    const heading = document.createElement('th');
+    heading.colSpan = 4;
+    const source = document.createElement('a');
+    source.href = period.source;
+    source.textContent = periodLabel(period) + ' · source CSV';
+    heading.append(source);
+    if (period === current.period) heading.append(' · selected');
+    table.insertRow().append(heading);
+    rows.forEach((row, i) => {
+      const tr = table.insertRow();
+      tr.className = i ? 'second observation' : 'observation';
+      cell(tr, (row?.name || names.get(active[i])) + ' · ' + active[i]);
+      if (!row) {
+        cell(tr, period.full || periods.some(item => item.bundled.has(active[i])) ? 'No published row' : 'No loaded row').colSpan = 3;
+        return;
+      }
+      const value = cell(tr, score.format(row.rate));
+      const bar = document.createElement('span');
+      bar.className = 'trend';
+      bar.setAttribute('aria-hidden', 'true');
+      const fill = document.createElement('i');
+      fill.style.width = (maxRate ? row.rate / maxRate * 100 : 0) + '%';
+      bar.append(fill);
+      value.append(bar);
+      cell(tr, fmt.format(row.domains));
+      cell(tr, fmt.format(row.portfolio));
+    });
   }
+  const bundled = active.every(key => periods.some(period => period.bundled.has(key)));
+  el('share').hidden = !bundled || periods.some(period => period.full);
   if (focus) el('history-title').focus();
 }
 
@@ -86,6 +128,7 @@ function render() {
       renderHistory(row.id, true);
       syncUrl();
     });
+    tr.className = 'listed';
     tr.insertCell().append(show);
     cell(tr, row.id);
     cell(tr, fmt.format(row.portfolio));
@@ -133,18 +176,31 @@ async function init() {
   const index = await data('index');
   periods = await Promise.all(index.quarters.map(async date => {
     const period = await data(date);
-    return { ...period, rows: period.rows.map(normalize) };
+    return { ...period, bundled: new Set(period.rows.map(row => row[0])), rows: period.rows.map(normalize) };
   }));
   const select = el('period');
   for (const period of periods) select.add(new Option(periodLabel(period), period.start));
   if (index.quarters.includes(initial.get('period'))) select.value = initial.get('period');
-  el('updated').textContent = 'Snapshot updated ' + index.updated + '.';
+  el('updated').textContent = 'Data changed ' + index.updated + ' · source checked ' + index.checked_at.slice(0, 10) + ' UTC.';
   select.disabled = false;
   for (const [control, event] of [['period', 'change'], ['sort', 'change'], ['query', 'input']]) {
     el(control).addEventListener(event, () => {
       page = 0;
       render();
-      if (control === 'period') syncUrl();
+      if (control === 'period') { renderHistory(selectedId); syncUrl(); }
+    });
+  }
+  for (const control of ['primary', 'peer']) {
+    el(control).addEventListener('change', () => {
+      renderHistory(Number(el('primary').value), false, Number(el('peer').value));
+      syncUrl();
+    });
+  }
+  for (const button of document.querySelectorAll('[data-pair]')) {
+    const [first, other] = button.dataset.pair.split(',').map(Number);
+    button.addEventListener('click', () => {
+      renderHistory(first, false, other);
+      syncUrl();
     });
   }
   el('file').addEventListener('change', importQuarter);
@@ -152,13 +208,13 @@ async function init() {
     el(control).addEventListener('click', () => { page += change; render(); });
   }
   el('close').addEventListener('click', () => {
-    const opener = el('rows').querySelector('button[data-id="' + selectedId + '"]');
     renderHistory(null);
     syncUrl();
-    (opener || el('query')).focus();
+    el('primary').focus();
   });
   render();
-  renderHistory(Number(initial.get('registrar')) || null);
+  renderHistory(Number(initial.get('registrar')), false, Number(initial.get('compare')));
+  syncUrl();
   el('status').textContent = '';
   el('explorer').hidden = false;
 }
