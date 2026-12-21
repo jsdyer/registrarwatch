@@ -1,4 +1,4 @@
-import { PAGE_SIZE, compare, normalize, periodLabel, parseSource } from './model.mjs';
+import { PAGE_SIZE, rateChange, compare, normalize, periodLabel, parseSource } from './model.mjs';
 
 import { showEndings } from './endings.mjs';
 let edition;
@@ -36,6 +36,33 @@ function choices() {
   return [...labels].sort((a, b) => a[1].localeCompare(b[1]) || a[0] - b[0]);
 }
 
+function renderSnapshot(active, names, current, earlier) {
+  const box = el('readouts');
+  box.replaceChildren();
+  active.forEach((key, i) => {
+    const row = current.rows[i];
+    const change = rateChange(row, earlier?.rows[i]);
+    const card = document.createElement('div');
+    const title = document.createElement('span');
+    title.textContent = row?.name || names.get(key);
+    const value = document.createElement('strong');
+    value.textContent = !row ? 'No row' : row.rate > 0 && row.rate < 0.01 ? '<0.01' : score.format(row.rate);
+    const note = document.createElement('span');
+    if (change === null) note.textContent = earlier ? 'No comparable pair of rows' : 'First period in this archive';
+    else if (change === 0) note.textContent = 'Unchanged';
+    else {
+      const delta = Math.abs(change);
+      note.textContent = (delta < 0.01 ? '<0.01' : score.format(delta)) +
+        (change < 0 ? ' lower' : ' higher') + ' per 10,000';
+    }
+    card.append(title, value, note);
+    box.append(card);
+  });
+  el('basis').textContent = periodLabel(current.period) +
+    (earlier ? ' · Change from ' + periodLabel(earlier.period) : '') +
+    '. Report rates alone cannot establish site safety or response speed.';
+}
+
 function renderHistory(id, focus = false, peer = peerId) {
   const options = choices();
   const ids = new Set(options.map(([key]) => key));
@@ -61,6 +88,7 @@ function renderHistory(id, focus = false, peer = peerId) {
   const maxRate = Math.max(0, ...values.flatMap(item => item.rows.map(row => row?.rate || 0)));
   el('history-name').textContent = active.map(key => names.get(key) + ' · IANA ' + key).join(' and ');
   const current = values.find(item => item.period.start === el('period').value);
+  renderSnapshot(active, names, current, values[values.indexOf(current) + 1]);
   el('reading').textContent = periodLabel(current.period) + ' · ' + current.rows.map((row, i) =>
     (row?.name || names.get(active[i])) + (row ? ' had ' + score.format(row.rate) + ' reported phishing domains per 10,000.' : ' has no row in this selection.')
   ).join(' ');
@@ -107,6 +135,8 @@ function renderHistory(id, focus = false, peer = peerId) {
 
 function render() {
   const period = periods.find(item => item.start === el('period').value);
+  el('older').disabled = el('period').selectedIndex >= periods.length - 1;
+  el('newer').disabled = el('period').selectedIndex <= 0;
   const matches = compare(period.rows, el('query').value, el('sort').value);
   const pages = Math.max(1, Math.ceil(matches.length / PAGE_SIZE));
   page = Math.max(0, Math.min(page, pages - 1));
@@ -191,6 +221,15 @@ async function init() {
       page = 0;
       render();
       if (control === 'period') { renderHistory(selectedId); syncUrl(); }
+    });
+  }
+  for (const [key, step] of [['older', 1], ['newer', -1]]) {
+    el(key).addEventListener('click', () => {
+      const wanted = select.selectedIndex + step;
+      if (!periods[wanted]) return;
+      select.selectedIndex = wanted;
+      select.dispatchEvent(new Event('change'));
+      if (el(key).disabled) select.focus({preventScroll:true});
     });
   }
   for (const control of ['primary', 'peer']) {

@@ -56,6 +56,15 @@ def main():
                 page.reload()
                 page.locator("#history").wait_for()
                 assert page.locator("#peer").input_value() == "469"
+                latest = page.input_value("#period")
+                assert page.locator("#readouts strong").count() == 2
+                page.click("#older")
+                assert page.input_value("#period") != latest
+                assert page.input_value("#peer") == "469"
+                assert latest not in page.url
+                page.click("#newer")
+                assert page.input_value("#period") == latest
+                assert page.is_disabled("#newer")
                 page.set_viewport_size({"width": 320, "height": 800})
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                 page.locator("#endings summary").click()

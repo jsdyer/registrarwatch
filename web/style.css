@@ -50,3 +50,79 @@ details{font-size:.88rem;margin:14px 0;background:#f4f7f3;border:1px solid var(-
 .ending-chart section div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.3rem;font-variant-numeric:tabular-nums;margin-bottom:.6rem}
 .ending-chart .trend{grid-row:2;grid-column:1/-1;width:100%;height:.5rem}
 .ending-chart a{display:inline-block;padding:.3rem 0}
+
+/* Registry directory */
+@media screen {
+  :root { --ink:#221c42; --dark:#231c44; --muted:#524f69; --paper:#f1f1f9; --green:#4c3387; --line:#cecde0 }
+  header .wrap { min-height:48px }
+  .brand span,nav a { color:#eee7ff }
+  nav a { text-decoration:underline; text-decoration-color:#897ab7 }
+  .intro {
+    background:radial-gradient(circle at 88% 18%, #f9f6ff, transparent 45%),#e3e2fa;
+    display:grid; grid-template-columns:minmax(0,1fr) 33%; align-items:center;
+    margin:1rem 0 0; border-radius:16px 16px 0 0; padding:1.25rem 2rem;
+  }
+  .lead { min-width:0 }
+  .eyebrow { display:block; color:#614d83; font:700 .78rem/1.35 monospace; text-transform:uppercase; letter-spacing:.085em }
+  h1 { font:700 clamp(2.5rem,5.8vw,4.9rem)/1.06 Georgia,serif; margin:.08em 0; letter-spacing:-.058em }
+  .intro p { max-width:62ch; color:#393158 }
+  .globe { width:100%; max-width:22rem; justify-self:end }
+  .quarter { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:.65rem; padding:.8rem; background:var(--dark) }
+  .quarter label { font-size:.96rem; margin-right:1rem; color:#ffffff }
+  .quarter select { flex:0 1 16rem; min-width:0; background:#ffcf75; font-weight:700; border-color:#ffc156 }
+  .quarter button { color:white; border-color:#897ab7; background:#433766 }
+  .quarter button:hover:enabled { background:#624990 }
+  .quarter button:disabled { color:#ded9ef; opacity:.78 }
+  input,select,button { min-height:44px; border-color:#aaa5bd; border-radius:6px }
+  button:hover:enabled { background:#efecff }
+  :focus-visible { outline-color:#9156db; box-shadow:0 0 0 3px white }
+  .sheet { padding:1.2rem 1.6rem }
+  .sheet:first-child { border-radius:0 0 12px 12px; border-top:0 }
+  .sheet:first-child .section-title+p { color:var(--muted); margin-top:.4rem; font-size:.94rem }
+  .examples button { background:#f6f5fe; border:1px solid #c7bde2; font-weight:650 }
+  .examples button:hover:enabled { background:#e7e1ff }
+  .pair { margin:1rem 0 0 }
+  .pair select { border-left:5px solid #6744ad; font-size:1rem }
+  .pair label+label select { border-color:#aaa5bd; border-left-color:#cb543b }
+  .pair label { font-size:.95rem }
+  .trend i { background:#6744ad }
+  .history-table .second .trend i { background:#cb543b }
+  #snapshot-title { margin:0 0 .55rem; font-size:1.05rem }
+  #readouts { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr)); gap:1rem }
+  #readouts div { min-width:0; overflow-wrap:anywhere; padding:.8rem 1rem; background:#f2eefa; border-left:5px solid #6744ad }
+  #readouts div+div { background:#fff0e8; border-color:#cb543b }
+  #readouts span:first-child { font-weight:700; display:block }
+  #readouts span:last-child,#basis { color:#504862; font-size:.9rem }
+  #readouts strong { font:700 clamp(1.67rem,3vw,2.2rem)/1.35 Georgia,serif; margin-right:.65rem; font-variant-numeric:tabular-nums }
+  .scroll th,details { background:#f6f5fc }
+  .totals span { color:#e9e1f8 }
+  .totals div+div { border-color:#6f648d }
+  #browse,#history { scroll-margin-top:1rem }
+  @media(max-width:680px) {
+    .intro { display:block; position:relative; padding:1rem; margin-top:.55rem }
+    .eyebrow { font-size:.7rem; max-width:68% }
+    h1 { font-size:clamp(1.8rem,7vw,2.8rem); max-width:72% }
+    .intro p { font-size:.95rem; line-height:1.42 }
+    .globe { width:27%; max-width:8rem; position:absolute; top:.7rem; right:.6rem }
+    .quarter { flex-wrap:wrap; gap:.35rem; padding:.65rem }
+    .quarter label { flex-basis:100% }
+    .quarter button { padding:.42rem; font-size:.86rem }
+    .quarter select { flex:1; padding:.3rem; font-size:1rem }
+    .sheet { padding:1rem .8rem }
+    .examples { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap:.4rem; margin-top:.6rem }
+    .examples span { display:none }
+    .examples button { padding:.45rem }
+    .pair { margin-top:.7rem; gap:.55rem }
+    #readouts { gap:.5rem }
+    #readouts div { padding:.65rem }
+    nav { gap:6px 12px }
+  }
+  @media(max-width:365px) {
+    .quarter select { order:-1; flex-basis:100% }
+    .quarter label { order:-2 }
+    .quarter button { flex:1 }
+    .globe { width:22%; top:1rem }
+    h1 { font-size:1.65rem }
+  }
+}
+@media print { .globe,.quarter button { display:none } }

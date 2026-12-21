@@ -6,6 +6,12 @@ Compare selected quarterly measurements of reported phishing across generic top-
 Try Tucows and easyDNS to compare reported phishing domains per 10,000 managed domains on one scale. Choose any two of 40 tracked registrar IDs, or open an original Interisle CSV locally for more names. Open the domain endings to compare registration counts or each company’s share of an ending. Follow an ending into Domain Sales or Domain Market Almanac. The registrar reports exclude .ca.
 <!-- /coolcode:guide -->
 
+Use **Older** and **Newer** to move between available reporting periods.
+With one or two registrars selected, the summary compares each rate per
+10,000 managed domains with the same IANA ID in the preceding available
+period. A missing row is left unmeasured. The change is an absolute
+difference in rates. The ICANN ending breakdown has its own observation date.
+
 ## Source and coverage
 
 Interisle Consulting Group publishes quarterly aggregate registrar tables through its [Cybercrime Information Center](https://www.cybercrimeinfocenter.org/records-repository). The built-in comparison follows 40 selected IANA IDs across quarters regardless of rank. It includes the original eight plus providers such as easyDNS, WHC, Cloudflare, Porkbun, Amazon, Squarespace and Wix. Some brands use multiple IDs. Each stays separate. A missing observation means there is no loaded figure for that quarter. To explore the full table, download the linked publisher CSV and import it locally. The browser verifies the SHA-256 against the original download and associates the file with its reporting period. Reloading clears imported data. Each quarter links to its original CSV. The source measurements are global. Search terms stay in the browser. Selecting registrars or a reporting period adds their public IDs or date to the URL. A comparison link reproduces the built-in history. Importing a CSV hides that link until reload because the imported rows are local. The two series share a scale from zero to their largest loaded rate. Use the reporting period selector to change the summary and the browse table.

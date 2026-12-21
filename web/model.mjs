@@ -1,5 +1,13 @@
 export const PAGE_SIZE = 15;
 
+// Compare only measurements for the same registrar, with both denominators present.
+export function rateChange(current, earlier) {
+  if (!current || !earlier || current.id !== earlier.id ||
+      !(current.portfolio > 0 && earlier.portfolio > 0) ||
+      !Number.isFinite(current.rate) || !Number.isFinite(earlier.rate)) return null;
+  return current.rate - earlier.rate;
+}
+
 export function normalize(row) {
   const [id, name, portfolio, domains] = row;
   return { id, name, portfolio, domains, rate: domains * 10000 / portfolio };

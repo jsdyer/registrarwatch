@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { compare, normalize, periodLabel } from '../web/model.mjs';
+import { compare, normalize, periodLabel, rateChange } from '../web/model.mjs';
 
 const rows = [[1, 'Big Registrar', 1000000, 200], [20, 'Small Provider', 5000, 100]].map(normalize);
 test('compare uses a same-period portfolio denominator and parses ID searches exactly', () => {
@@ -37,4 +37,15 @@ test('expanded history includes paired examples and keeps absent observations ab
   for (const id of [69, 469, 146, 1068, 1910, 1861]) assert.ok(ids.has(id));
   assert.ok(periods.every(period => period.rows.length <= period.publishedRows));
   assert.ok(periods.some(period => period.rows.length < ids.size));
+});
+
+test('rate change uses each quarter’s portfolio and requires both observations', () => {
+  const latest = normalize([3, 'New', 20000, 20]);
+  const previous = normalize([3, 'Former', 10000, 15]);
+  assert.equal(rateChange(latest, previous), -5);
+  assert.equal(rateChange(latest, latest), 0);
+  assert.equal(rateChange(latest, undefined), null);
+  assert.equal(rateChange(undefined, previous), null);
+  assert.equal(rateChange(latest, {...previous, portfolio: 0}), null);
+  assert.equal(rateChange(latest, {...previous, id: 17}), null);
 });
